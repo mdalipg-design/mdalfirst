@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyQuest - Gamified Learning Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --background: #ffffff;
+            --card-bg: #f1f7ff;
+            --text: #333333;
+        }
+
+        .dark-mode {
+            --primary: #4cc9f0;
+            --secondary: #4895ef;
+            --light: #2b2d42;
+            --dark: #f8f9fa;
+            --background: #1e1e2e;
+            --card-bg: #2b2d42;
+            --text: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            color: var(--warning);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem;
+            border-radius: 4px;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .dashboard {
+            padding: 2rem 0;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .welcome-banner h1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            min-width: 120px;
+        }
+
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .subject-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .subject-header {
+            padding: 1.5rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .science { background-color: var(--primary); }
+        .math { background-color: var(--secondary); }
+
+        .subject-content {
+            padding: 1.5rem;
+        }
+
+        .topics-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .topics-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success);
+            border-radius: 4px;
+        }
+
+        .badges-section {
+            margin: 3rem 0;
+        }
+
+        .badges-container {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        .badge {
+            background-color: var(--card-bg);
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .badge i {
+            font-size: 2rem;
+            color: var(--warning);
+        }
+
+        .badge.locked {
+            filter: grayscale(1);
+        }
+
+        .badge.locked i {
+            color: #6c757d;
+        }
+
+        .features-section {
+            background-color: var(--card-bg);
+            padding: 3rem 0;
+            border-radius: 12px;
+            margin: 3rem 0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        /* Quiz Styles */
+        .quiz-container {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .option {
+            padding: 1rem;
+            background-color: var(--background);
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background-color: rgba(67, 97, 238, 0.2);
+        }
+
+        .quiz-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+
+        /* Flashcard Styles */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            height: 300px;
+            margin: 2rem 0;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background-color: var(--card-bg);
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .flashcard-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Notes Search */
+        .search-container {
+            margin: 2rem 0;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .notes-results {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .note-item {
+            padding: 1rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .note-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 0.5rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .stats {
+                flex-direction: column;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+            }
+            
+            .quiz-controls {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>StudyQuest</span>
+                </div>
+                
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" data-tab="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li><a href="#" data-tab="quiz"><i class="fas fa-question-circle"></i> Quiz</a></li>
+                        <li><a href="#" data-tab="flashcards"><i class="fas fa-layer-group"></i> Flashcards</a></li>
+                        <li><a href="#" data-tab="notes"><i class="fas fa-search"></i> Notes</a></li>
+                        <li><a href="#" data-tab="progress"><i class="fas fa-chart-line"></i> Progress</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="user-actions">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="btn btn-outline"><i class="fas fa-user"></i> Login</button>
+                    <button class="btn btn-primary"><i class="fas fa-rocket"></i> Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Dashboard Tab -->
+        <section id="dashboard" class="tab-content active">
+            <div class="dashboard">
+                <div class="welcome-banner">
+                    <h1>Welcome to StudyQuest, Explorer!</h1>
+                    <p>Master Science and Mathematics through gamified learning adventures</p>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <i class="fas fa-fire"></i> 5-day streak
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-medal"></i> 3 badges earned
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-check-circle"></i> 12 topics mastered
+                        </div>
+                    </div>
+                </div>
+                
+                <h2>Your Learning Subjects</h2>
+                <div class="subjects-grid">
+                    <div class="subject-card">
+                        <div class="subject-header science">
+                            <i class="fas fa-atom fa-2x"></i>
+                            <h3>Science</h3>
+                        </div>
+                        <div class="subject-content">
+                            <p>Explore the wonders of the natural world</p>
+                            <ul class="topics-list">
+                                <li>Chemistry <span>65%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 65%"></div></div>
+                                <li>Biology <span>40%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 40%"></div></div>
+                                <li>Physics <span>20%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 20%"></div></div>
+                                <li>Earth and Space <span>10%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 10%"></div></div>
+                            </ul>
+                            <button class="btn btn-primary" style="margin-top: 1rem;"><i class="fas fa-play"></i> Continue Learning</button>
+                        </div>
+                    </div>
+                    
+                    <div class="subject-card">
+                        <div class="subject-header math">
+                            <i class="fas fa-calculator fa-2x"></i>
+                            <h3>Mathematics</h3>
+                        </div>
+                        <div class="subject-content">
+                            <p>Master the language of numbers and patterns</p>
+                            <ul class="topics-list">
+                                <li>Algebra <span>75%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 75%"></div></div>
+                                <li>Geometry <span>50%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 50%"></div></div>
+                                <li>Statistics <span>30%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 30%"></div></div>
+                                <li>Pre-Calculus <span>5%</span></li>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 5%"></div></div>
+                            </ul>
+                            <button class="btn btn-primary" style="margin-top: 1rem;"><i class="fas fa-play"></i> Continue Learning</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="badges-section">
+                    <h2>Your Badges</h2>
+                    <div class="badges-container">
+                        <div class="badge">
+                            <i class="fas fa-fire"></i>
+                            <small>Streak Master</small>
+                        </div>
+                        <div class="badge">
+                            <i class="fas fa-brain"></i>
+                            <small>Quick Thinker</small>
+                        </div>
+                        <div class="badge">
+                            <i class="fas fa-atom"></i>
+                            <small>Science Whiz</small>
+                        </div>
+                        <div class="badge locked">
+                            <i class="fas fa-infinity"></i>
+                            <small>Math Genius</small>
+                        </div>
+                        <div class="badge locked">
+                            <i class="fas fa-star"></i>
+                            <small>Top Performer</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features-section">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Powerful Learning Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-question-circle"></i>
+                        <h3>Interactive Quizzes</h3>
+                        <p>Multiple choice, true/false, identification, and matching type questions</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-layer-group"></i>
+                        <h3>Flashcards</h3>
+                        <p>Create and review flashcards for efficient memorization</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Progress Tracking</h3>
+                        <p>Monitor your scores, mastered topics, and areas to improve</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-random"></i>
+                        <h3>Randomized Questions</h3>
+                        <p>Avoid pattern memorization with our smart question algorithm</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-gamepad"></i>
+                        <h3>Gamification</h3>
+                        <p>Earn badges, maintain streaks, and climb leaderboards</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-wifi"></i>
+                        <h3>Offline Capability</h3>
+                        <p>Study even without internet connection</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quiz Tab -->
+        <section id="quiz" class="tab-content">
+            <h2>Interactive Quiz</h2>
+            <p>Test your knowledge with our gamified quizzes</p>
+            
+            <div class="quiz-container">
+                <div class="question">
+                    What is the chemical symbol for gold?
+                </div>
+                
+                <div class="options">
+                    <div class="option">Ag</div>
+                    <div class="option">Au</div>
+                    <div class="option">Fe</div>
+                    <div class="option">Pb</div>
+                </div>
+                
+                <div class="quiz-controls">
+                    <button class="btn btn-outline" style="color: var(--dark); border-color: var(--dark);">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="question">
+                    Which of the following is not a state of matter?
+                </div>
+                
+                <div class="options">
+                    <div class="option">Solid</div>
+                    <div class="option">Liquid</div>
+                    <div class="option">Gas</div>
+                    <div class="option">Energy</div>
+                </div>
+                
+                <div class="quiz-controls">
+                    <button class="btn btn-outline" style="color: var(--dark); border-color: var(--dark);">
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Flashcards Tab -->
+        <section id="flashcards" class="tab-content">
+            <h2>Study Flashcards</h2>
+            <p>Flip cards to memorize key concepts</p>
+            
+            <div class="flashcard-container">
+                <div class="flashcard">
+                    <div class="flashcard-front">
+                        <h3>What is the Pythagorean theorem?</h3>
+                    </div>
+                    <div class="flashcard-back">
+                        <p>a² + b² = c²</p>
+                        <p>In a right triangle, the square of the hypotenuse is equal to the sum of the squares of the other two sides.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flashcard-controls">
+                <button class="btn btn-outline" style="color: var(--dark); border-color: var(--dark);">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button class="btn btn-primary" id="flipCard">
+                    Flip Card <i class="fas fa-sync-alt"></i>
+                </button>
+                <button class="btn btn-primary">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <h3>Create New Flashcard</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <input type="text" placeholder="Front (question)" class="search-input">
+                    <textarea placeholder="Back (answer)" rows="4" class="search-input"></textarea>
+                    <button class="btn btn-primary">Save Flashcard</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notes Tab -->
+        <section id="notes" class="tab-content">
+            <h2>Searchable Review Notes</h2>
+            <p>Find explanations for key topics</p>
+            
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" placeholder="Search notes..." class="search-input">
+                    <button class="btn btn-primary">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+                
+                <div class="notes-results">
+                    <div class="note-item">
+                        <h3>Photosynthesis</h3>
+                        <p>The process by which plants use sunlight to synthesize nutrients from carbon dioxide and water.</p>
+                    </div>
+                    <div class="note-item">
+                        <h3>Quadratic Formula</h3>
+                        <p>x = [-b ± √(b² - 4ac)] / 2a</p>
+                    </div>
+                    <div class="note-item">
+                        <h3>Newton's First Law</h3>
+                        <p>An object at rest stays at rest and an object in motion stays in motion with the same speed and in the same direction unless acted upon by an unbalanced force.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Progress Tab -->
+        <section id="progress" class="tab-content">
+            <h2>Your Progress Tracking</h2>
+            <p>Monitor your learning journey</p>
+            
+            <div class="quiz-container">
+                <h3>Overall Mastery</h3>
+                <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                    <div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Mathematics</span>
+                            <span>65%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Science</span>
+                            <span>45%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 45%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <h3>Recent Quiz Scores</h3>
+                <div style="margin-top: 1rem;">
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e9ecef;">
+                        <span>Algebra Basics</span>
+                        <span>85%</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e9ecef;">
+                        <span>Chemical Reactions</span>
+                        <span>72%</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #e9ecef;">
+                        <span>Physics: Motion</span>
+                        <span>68%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <h3>Areas for Improvement</h3>
+                <ul style="margin-top: 1rem; padding-left: 1.5rem;">
+                    <li>Trigonometric functions</li>
+                    <li>Organic chemistry</li>
+                    <li>Electromagnetism</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>StudyQuest</h3>
+                    <p>Gamified learning for students</p>
+                </div>
+                <div>
+                    <h3>Subjects</h3>
+                    <p>Science</p>
+                    <p>Mathematics</p>
+                </div>
+                <div>
+                    <h3>Features</h3>
+                    <p>Interactive Quizzes</p>
+                    <p>Progress Tracking</p>
+                </div>
+                <div>
+                    <h3>Connect with us</h3>
+                    <p>
+                        <i class="fab fa-facebook"></i>
+                        <i class="fab fa-twitter"></i>
+                        <i class="fab fa-instagram"></i>
+                    </p>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 2rem;">© 2023 StudyQuest. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            
+            if (document.body.classList.contains('dark-mode')) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+            
+            // Save theme preference to localStorage
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode);
+        });
+
+        // Check for saved theme preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+
+        // Tab navigation
+        const tabLinks = document.querySelectorAll('nav a');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all tabs
+                tabLinks.forEach(link => link.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                link.classList.add('active');
+                const tabId = link.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Quiz option selection
+        const options = document.querySelectorAll('.option');
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                options.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+            });
+        });
+
+        // Flashcard flip functionality
+        const flashcard = document.querySelector('.flashcard');
+        const flipButton = document.getElementById('flipCard');
+        
+        flipButton.addEventListener('click', () => {
+            flashcard.classList.toggle('flipped');
+        });
+
+        // Simple animation for progress bars
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.transition = 'width 1s ease-in-out';
+                    bar.style.width = width;
+                }, 500);
+            });
+        });
+
+        // Simulate offline capability message
+        window.addEventListener('online', function() {
+            console.log('Online - syncing data...');
+        });
+
+        window.addEventListener('offline', function() {
+            console.log('Offline - using cached data');
+        });
+    </script>
+</body>
+</html>
